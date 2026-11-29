@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="LaundryBusinessLogic/LaundryBusinessLogic.csproj" />
+  <Project Path="LaundryDataLogic/LaundryDataLogic.csproj" />
+  <Project Path="LaundrySystem.WinForms/LaundrySystem.WinForms.csproj" />
+</Solution>
