@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -9,8 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Presentation layer talks to the Business layer only (no direct reference to the Data layer) -->
     <ProjectReference Include="..\LaundryBusinessLogic\LaundryBusinessLogic.csproj" />
-    <ProjectReference Include="..\LaundryDataLogic\LaundryDataLogic.csproj" />
   </ItemGroup>
 
 </Project>

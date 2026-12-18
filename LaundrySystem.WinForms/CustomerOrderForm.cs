@@ -1,13 +1,12 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 using LaundryBusinessLogic;
-using LaundryDataLogic;
 
 namespace LaundrySystem.WinForms
 {
     public partial class CustomerOrderForm : Form
     {
-        private readonly LaundryService _service = new LaundryService(new LaundryRepository());
+        private readonly LaundryService _service = new LaundryService();
         private readonly TextBox txtName = new TextBox();
         private readonly TextBox txtContact = new TextBox();
         private readonly ComboBox cboService = new ComboBox();
@@ -37,8 +36,7 @@ namespace LaundrySystem.WinForms
             Controls.Add(UiHelper.MakeLabel("Service", 60, 230));
             cboService.SetBounds(60, 255, 360, 28);
             cboService.DropDownStyle = ComboBoxStyle.DropDownList;
-            foreach (var s in LaundryService.Services)
-                cboService.Items.Add(s.Key);
+            LoadServices();
             cboService.SelectedIndexChanged += (s, e) => UpdateTotal();
             Controls.Add(cboService);
 
@@ -63,6 +61,20 @@ namespace LaundrySystem.WinForms
             btnBack.Click += (s, e) => Close();
             Controls.Add(btnPlace);
             Controls.Add(btnBack);
+        }
+
+        private void LoadServices()
+        {
+            try
+            {
+                foreach (var name in _service.GetServices().Keys)
+                    cboService.Items.Add(name);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Cannot load services from the database.\n" + ex.Message, "Database Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void UpdateTotal()
@@ -96,6 +108,11 @@ namespace LaundrySystem.WinForms
             catch (ArgumentException ex)
             {
                 MessageBox.Show(ex.Message, "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not save the order.\n" + ex.Message, "Database Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

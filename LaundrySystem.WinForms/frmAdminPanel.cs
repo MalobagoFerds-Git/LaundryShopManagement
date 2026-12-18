@@ -1,20 +1,19 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 using LaundryBusinessLogic;
-using LaundryDataLogic;
 
 namespace LaundrySystem.WinForms
 {
     public partial class frmAdminPanel : Form
     {
-        private readonly LaundryService _service = new LaundryService(new LaundryRepository());
+        private readonly LaundryService _service = new LaundryService();
         private readonly DataGridView grid = new DataGridView();
 
         public frmAdminPanel()
         {
             InitializeComponent();
             Text = "Laundry Admin Panel";
-            ClientSize = new Size(940, 560);
+            ClientSize = new Size(940, 610);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.White;
 
@@ -31,23 +30,46 @@ namespace LaundrySystem.WinForms
             grid.RowHeadersVisible = false;
             Controls.Add(grid);
 
-            var btnView = UiHelper.MakeButton("View Orders", 20, 480, 140, 45);
-            var btnAccept = UiHelper.MakeButton("Accept Order", 170, 480, 140, 45, Color.SeaGreen);
-            var btnDecline = UiHelper.MakeButton("Decline Order", 320, 480, 140, 45, Color.Firebrick);
-            var btnReady = UiHelper.MakeButton("Mark Ready", 470, 480, 140, 45, Color.DarkOrange);
-            var btnClaimed = UiHelper.MakeButton("Mark Claimed", 620, 480, 140, 45, Color.SteelBlue);
-            var btnExit = UiHelper.MakeButton("Exit", 780, 480, 140, 45, Color.Gray);
+            // Row 1
+            var btnView = UiHelper.MakeButton("View Orders", 20, 475, 215, 45);
+            var btnAccept = UiHelper.MakeButton("Accept Order", 248, 475, 215, 45, Color.SeaGreen);
+            var btnDecline = UiHelper.MakeButton("Decline Order", 476, 475, 215, 45, Color.Firebrick);
+            var btnReady = UiHelper.MakeButton("Mark Ready", 704, 475, 215, 45, Color.DarkOrange);
+            // Row 2
+            var btnPay = UiHelper.MakeButton("Record Payment", 20, 535, 215, 45, Color.Teal);
+            var btnClaimed = UiHelper.MakeButton("Mark Claimed", 248, 535, 215, 45, Color.SteelBlue);
+            var btnReports = UiHelper.MakeButton("Reports", 476, 535, 215, 45, Color.SlateBlue);
+            var btnExit = UiHelper.MakeButton("Exit", 704, 535, 215, 45, Color.Gray);
 
-            btnView.Click += (s, e) => LoadOrders();
+            btnView.Click += (s, e) => SafeLoadOrders();
             btnAccept.Click += (s, e) => DoAction(_service.AcceptOrder);
             btnDecline.Click += (s, e) => DoAction(_service.DeclineOrder);
             btnReady.Click += (s, e) => DoAction(_service.MarkReady);
             btnClaimed.Click += (s, e) => DoAction(_service.MarkClaimed);
+            btnPay.Click += (s, e) => DoAction(id => { using var f = new frmPayment(id); f.ShowDialog(); });
+            btnReports.Click += (s, e) => { using var f = new frmReports(); f.ShowDialog(); };
             btnExit.Click += (s, e) => Close();
 
-            Controls.AddRange(new Control[] { btnView, btnAccept, btnDecline, btnReady, btnClaimed, btnExit });
+            Controls.AddRange(new Control[]
+            {
+                btnView, btnAccept, btnDecline, btnReady,
+                btnPay, btnClaimed, btnReports, btnExit
+            });
 
-            LoadOrders();
+            SafeLoadOrders();
+        }
+
+        private void SafeLoadOrders()
+        {
+            try
+            {
+                LoadOrders();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Cannot load orders from the database.\n" + ex.Message, "Database Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void LoadOrders()
@@ -60,6 +82,8 @@ namespace LaundrySystem.WinForms
                 Service = o.ServiceType,
                 Kilos = o.Kilos,
                 Total = o.TotalBill,
+                Paid = o.AmountPaid,
+                Balance = o.Balance,
                 o.Status,
                 Date = o.DateCreated.ToString("MMM dd, yyyy hh:mm tt")
             }).ToList();
@@ -83,6 +107,11 @@ namespace LaundrySystem.WinForms
             catch (InvalidOperationException ex)
             {
                 MessageBox.Show(ex.Message, "Cannot Update", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Something went wrong.\n" + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

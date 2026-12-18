@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 using LaundryBusinessLogic;
 
@@ -43,7 +43,19 @@ namespace LaundrySystem.WinForms
 
         private void BtnLogin_Click(object? sender, EventArgs e)
         {
-            if (_auth.LoginAdmin(txtUser.Text.Trim(), txtPass.Text))
+            bool ok;
+            try
+            {
+                ok = _auth.LoginAdmin(txtUser.Text.Trim(), txtPass.Text);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Cannot reach the database.\n" + ex.Message, "Database Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (ok)
             {
                 Hide();
                 using (var panel = new frmAdminPanel())
