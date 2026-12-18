@@ -1,4 +1,4 @@
-﻿namespace LaundryDataLogic
+namespace LaundryDataLogic
 {
     public class LaundryOrder
     {
@@ -10,5 +10,7 @@
         public decimal TotalBill { get; set; }
         public string Status { get; set; } = "Pending";
         public DateTime DateCreated { get; set; } = DateTime.Now;
+        public decimal AmountPaid { get; set; }
+        public decimal Balance => TotalBill - AmountPaid;
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 
 namespace LaundryDataLogic
 {
@@ -12,6 +12,8 @@ namespace LaundryDataLogic
             string json = File.ReadAllText(_filePath);
             return JsonSerializer.Deserialize<List<LaundryOrder>>(json) ?? new List<LaundryOrder>();
         }
+
+        public LaundryOrder? GetById(int id) => GetAll().FirstOrDefault(o => o.Id == id);
 
         public void Add(LaundryOrder order)
         {
